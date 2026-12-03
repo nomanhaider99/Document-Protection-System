@@ -1,9 +1,15 @@
 {% extends "base.html" %}{% block body %}
-<div class="card"><h3>My documents</h3><table><tr><th>Name</th><th>Level</th><th>Size</th><th>Uploaded</th></tr>
-{% for d in mine %}<tr><td><a href="{{ url_for('detail', doc_id=d['id']) }}">{{ d['name'] }}</a></td>
-<td><span class="tag l{{ d['classification'] }}">{{ LEVELS[d['classification']] }}</span></td><td>{{ d['size'] }} B</td><td>{{ d['created'] }}</td></tr>
-{% else %}<tr><td colspan="4">Nothing yet.</td></tr>{% endfor %}</table></div>
-<div class="card"><h3>Shared with me</h3><table><tr><th>Name</th><th>Owner</th><th>Level</th><th>Permission</th><th>Expires</th></tr>
-{% for d in shared %}<tr><td><a href="{{ url_for('detail', doc_id=d['id']) }}">{{ d['name'] }}</a></td><td>{{ d['owner'] }}</td>
-<td><span class="tag l{{ d['classification'] }}">{{ LEVELS[d['classification']] }}</span></td><td>{{ d['permission'] }}</td><td>{{ d['expires'] or 'never' }}</td></tr>
-{% else %}<tr><td colspan="5">Nothing shared with you.</td></tr>{% endfor %}</table></div>{% endblock %}
+<h1>Your documents</h1><p class="sub">Everything here is stored encrypted.</p>
+<div class="tiles">
+<div class="tile"><div class="ic">📂</div><div><div class="n">{{ mine|length }}</div><div class="t">My documents</div></div></div>
+<div class="tile ok"><div class="ic">🤝</div><div><div class="n">{{ shared|length }}</div><div class="t">Shared with me</div></div></div>
+<div class="tile warn"><div class="ic">🛡</div><div><div class="n">{{ mine|selectattr('classification','ge',2)|list|length }}</div><div class="t">Confidential or higher</div></div></div></div>
+<div class="card"><div class="row" style="align-items:center;margin-bottom:10px"><h3 style="margin:0;flex:1">My documents</h3><a class="btn sm" href="{{ url_for('upload') }}">＋ Upload</a></div>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Level</th><th>Size</th><th>Uploaded</th></tr></thead><tbody>
+{% for d in mine %}{% set m = d['mime'] %}<tr><td>{% include "_icon.html" %} <a href="{{ url_for('detail', doc_id=d['id']) }}"><b>{{ d['name'] }}</b></a></td>
+<td><span class="badge l{{ d['classification'] }}">{{ LEVELS[d['classification']] }}</span></td><td>{{ d['size']|filesize }}</td><td>{{ d['created']|nice_ts }}</td></tr>
+{% else %}<tr><td colspan="4" class="empty">No documents yet. <a href="{{ url_for('upload') }}">Upload your first one</a>.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><h3>Shared with me</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Owner</th><th>Level</th><th>Permission</th><th>Expires</th></tr></thead><tbody>
+{% for d in shared %}{% set m = d['mime'] %}<tr><td>{% include "_icon.html" %} <a href="{{ url_for('detail', doc_id=d['id']) }}"><b>{{ d['name'] }}</b></a></td><td>{{ d['owner'] }}</td>
+<td><span class="badge l{{ d['classification'] }}">{{ LEVELS[d['classification']] }}</span></td><td><span class="badge b-mute">{{ d['permission'] }}</span></td><td>{{ d['expires'] or 'never' }}</td></tr>
+{% else %}<tr><td colspan="5" class="empty">Nothing has been shared with you.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

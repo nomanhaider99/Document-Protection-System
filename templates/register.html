@@ -1,4 +1,7 @@
-{% extends "base.html" %}{% block body %}<div class="card" style="max-width:400px;margin:auto"><h2>Register</h2>
-<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">Username (letters/digits)<input name="username" required>
-Password (8+)<input name="password" type="password" minlength="8" required><button class="p">Register</button></form>
-<small>First user becomes admin (Top Secret clearance); others start at Internal.</small></div>{% endblock %}
+{% extends "base.html" %}{% block body %}<div class="auth"><div class="logo">✨</div><h1>Create your vault account</h1>
+<p class="sub">Documents you upload are encrypted before they touch the disk.</p><div class="card">
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Username (letters &amp; digits)</label><input name="username" required autofocus>
+<label>Password (8+ characters)</label><input name="password" type="password" minlength="8" required>
+<button class="btn full">Register</button></form></div>
+<p class="sub" style="text-align:center">First user becomes admin. New users start at <b>Internal</b> clearance. <a href="{{ url_for('login') }}">Log in</a></p></div>{% endblock %}

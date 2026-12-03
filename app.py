@@ -17,7 +17,7 @@ MAX_FAILS, LOCK_MIN = 5, 5
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
-app.config.update(MAX_CONTENT_LENGTH=16 * 1024 * 1024, SESSION_COOKIE_HTTPONLY=True,
+app.config.update(MAX_CONTENT_LENGTH=16 * 1024 * 1024, SESSION_COOKIE_NAME="securevault_session", SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SAMESITE="Lax")
 os.makedirs(STORAGE, exist_ok=True)
 db.init()
@@ -35,7 +35,7 @@ def headers(r):
     r.headers["X-Content-Type-Options"] = "nosniff"
     r.headers["X-Frame-Options"] = "DENY"
     r.headers["Cache-Control"] = "no-store"
-    r.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'unsafe-inline'"
+    r.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'"
     return r
 
 
@@ -45,6 +45,16 @@ def me():
         return None
     with db.connect() as c:
         return c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+
+
+@app.template_filter("filesize")
+def filesize(n):
+    return f"{n} B" if n < 1024 else f"{n / 1024:.1f} KB" if n < 1024 ** 2 else f"{n / 1024 ** 2:.1f} MB"
+
+
+@app.template_filter("nice_ts")
+def nice_ts(t):
+    return (t or "").replace("T", " ")
 
 
 @app.context_processor
@@ -299,4 +309,4 @@ def set_user(u, uid):
 
 
 if __name__ == "__main__":
-    app.run(port=5001, debug=False)
+    app.run(port=int(os.environ.get("PORT", 5001)), debug=False)

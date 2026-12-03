@@ -1,18 +1,23 @@
 {% extends "base.html" %}{% block body %}
-<div class="card"><h2>{{ d['name'] }} <span class="tag l{{ d['classification'] }}">{{ LEVELS[d['classification']] }}</span></h2>
-<p>Size {{ d['size'] }} B &middot; SHA-256 of plaintext: <code>{{ d['sha256'] }}</code></p>
-{% if inline_ok %}<a href="{{ url_for('view', doc_id=d['id']) }}" target="_blank"><button class="p">View</button></a>{% endif %}
-<a href="{{ url_for('download', doc_id=d['id']) }}"><button class="p">Download</button></a>
-{% if shares is not none %}<form method="post" action="{{ url_for('delete', doc_id=d['id']) }}" style="display:inline"
- onsubmit="return confirm('Destroy key and delete permanently?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="d">Delete</button></form>{% endif %}</div>
+<p class="sub"><a href="{{ url_for('index') }}">← All documents</a></p>
+<div class="card"><div class="row" style="align-items:center"><div style="flex:3"><h1>{% set m = d['mime'] %}{% include "_icon.html" %} {{ d['name'] }}</h1>
+<span class="badge l{{ d['classification'] }}">{{ LEVELS[d['classification']] }}</span></div>
+<div class="actions">{% if inline_ok %}<a class="btn ghost" href="{{ url_for('view', doc_id=d['id']) }}" target="_blank">👁 View</a> {% endif %}
+<a class="btn" href="{{ url_for('download', doc_id=d['id']) }}">⬇ Download</a>
+{% if shares is not none %}<form class="inline" method="post" action="{{ url_for('delete', doc_id=d['id']) }}" data-confirm="Destroy the key and delete this document permanently?">
+<input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn red">🗑 Delete</button></form>{% endif %}</div></div><br>
+<dl class="meta"><dt>Size</dt><dd>{{ d['size']|filesize }} ({{ d['size'] }} bytes)</dd><dt>Type</dt><dd>{{ d['mime'] }}</dd><dt>Uploaded</dt><dd>{{ d['created']|nice_ts }}</dd>
+<dt>SHA-256</dt><dd><code>{{ d['sha256'] }}</code></dd></dl></div>
 {% if shares is not none %}
-<div class="card"><h3>What is actually stored on disk (first 48 bytes, AES-256-GCM)</h3><code>{{ peek }}</code></div>
-<div class="card"><h3>Sharing</h3>
-<form method="post" action="{{ url_for('share', doc_id=d['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
-User <input name="username" class="inl" style="width:140px" required>
-Permission <select name="permission" class="inl" style="width:120px"><option>view</option><option>download</option></select>
-Expires in (days, blank = never) <input name="days" class="inl" style="width:70px"> <button class="p">Share</button></form>
-<table><tr><th>User</th><th>Permission</th><th>Expires</th><th>Status</th><th></th></tr>
-{% for s in shares %}<tr><td>{{ s['username'] }}</td><td>{{ s['permission'] }}</td><td>{{ s['expires'] or 'never' }}</td><td>{{ 'revoked' if s['revoked'] else 'active' }}</td>
-<td>{% if not s['revoked'] %}<form method="post" action="{{ url_for('revoke', doc_id=d['id'], share_id=s['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="d">Revoke</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
-{% endif %}{% endblock %}
+<div class="card"><h3>🔒 What is actually stored on disk</h3><p class="sub" style="margin-bottom:10px">First 48 bytes of the encrypted file (AES-256-GCM) — unreadable without the key.</p><div class="hex">{{ peek }}</div></div>
+<div class="card"><h3>🤝 Sharing</h3>
+<form method="post" action="{{ url_for('share', doc_id=d['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="row">
+<div><label>Username</label><input name="username" required></div>
+<div><label>Permission</label><select name="permission"><option value="view">View only</option><option value="download">View + download</option></select></div>
+<div><label>Expires in (days)</label><input name="days" type="number" min="1" placeholder="never"></div>
+<div style="flex:0"><button class="btn">Share</button></div></div></form><br>
+<table><thead><tr><th>User</th><th>Permission</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>
+{% for s in shares %}<tr><td><b>{{ s['username'] }}</b></td><td>{{ s['permission'] }}</td><td>{{ s['expires'] or 'never' }}</td>
+<td><span class="badge {{ 'b-bad' if s['revoked'] else 'b-ok' }}">{{ 'revoked' if s['revoked'] else 'active' }}</span></td>
+<td>{% if not s['revoked'] %}<form class="inline" method="post" action="{{ url_for('revoke', doc_id=d['id'], share_id=s['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn red sm">Revoke</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="empty">Not shared with anyone.</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endblock %}

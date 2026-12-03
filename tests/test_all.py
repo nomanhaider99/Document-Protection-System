@@ -131,3 +131,13 @@ def test_delete_destroys_key(users):
     alice.post(f"/doc/{doc}/delete", data={"csrf": tok(alice)})
     assert not os.path.exists(os.path.join(os.environ["DOCS_STORAGE"], doc + ".enc"))
     assert alice.get(f"/doc/{doc}/download").status_code == 404
+
+
+def test_all_pages_render(users):
+    admin, alice, _ = users
+    doc = upload(alice, "1", b"page render")
+    for c, urls in ((admin, ["/", "/upload", "/admin"]), (alice, ["/", "/upload", f"/doc/{doc}"])):
+        for u in urls:
+            assert c.get(u).status_code == 200, u
+    assert b"VERIFIED" in admin.get("/admin").data or b"TAMPERED" in admin.get("/admin").data
+    assert A.filesize(500) == "500 B" and A.filesize(2048) == "2.0 KB"
