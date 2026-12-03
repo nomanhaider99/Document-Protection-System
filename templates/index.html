@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>My documents</h3><table><tr><th>Name</th><th>Level</th><th>Size</th><th>Uploaded</th></tr>
+{% for d in mine %}<tr><td><a href="{{ url_for('detail', doc_id=d['id']) }}">{{ d['name'] }}</a></td>
+<td><span class="tag l{{ d['classification'] }}">{{ LEVELS[d['classification']] }}</span></td><td>{{ d['size'] }} B</td><td>{{ d['created'] }}</td></tr>
+{% else %}<tr><td colspan="4">Nothing yet.</td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Shared with me</h3><table><tr><th>Name</th><th>Owner</th><th>Level</th><th>Permission</th><th>Expires</th></tr>
+{% for d in shared %}<tr><td><a href="{{ url_for('detail', doc_id=d['id']) }}">{{ d['name'] }}</a></td><td>{{ d['owner'] }}</td>
+<td><span class="tag l{{ d['classification'] }}">{{ LEVELS[d['classification']] }}</span></td><td>{{ d['permission'] }}</td><td>{{ d['expires'] or 'never' }}</td></tr>
+{% else %}<tr><td colspan="5">Nothing shared with you.</td></tr>{% endfor %}</table></div>{% endblock %}

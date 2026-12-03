@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<div class="card" style="max-width:400px;margin:auto"><h2>Register</h2>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">Username (letters/digits)<input name="username" required>
+Password (8+)<input name="password" type="password" minlength="8" required><button class="p">Register</button></form>
+<small>First user becomes admin (Top Secret clearance); others start at Internal.</small></div>{% endblock %}

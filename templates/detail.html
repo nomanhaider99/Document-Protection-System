@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h2>{{ d['name'] }} <span class="tag l{{ d['classification'] }}">{{ LEVELS[d['classification']] }}</span></h2>
+<p>Size {{ d['size'] }} B &middot; SHA-256 of plaintext: <code>{{ d['sha256'] }}</code></p>
+{% if inline_ok %}<a href="{{ url_for('view', doc_id=d['id']) }}" target="_blank"><button class="p">View</button></a>{% endif %}
+<a href="{{ url_for('download', doc_id=d['id']) }}"><button class="p">Download</button></a>
+{% if shares is not none %}<form method="post" action="{{ url_for('delete', doc_id=d['id']) }}" style="display:inline"
+ onsubmit="return confirm('Destroy key and delete permanently?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="d">Delete</button></form>{% endif %}</div>
+{% if shares is not none %}
+<div class="card"><h3>What is actually stored on disk (first 48 bytes, AES-256-GCM)</h3><code>{{ peek }}</code></div>
+<div class="card"><h3>Sharing</h3>
+<form method="post" action="{{ url_for('share', doc_id=d['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+User <input name="username" class="inl" style="width:140px" required>
+Permission <select name="permission" class="inl" style="width:120px"><option>view</option><option>download</option></select>
+Expires in (days, blank = never) <input name="days" class="inl" style="width:70px"> <button class="p">Share</button></form>
+<table><tr><th>User</th><th>Permission</th><th>Expires</th><th>Status</th><th></th></tr>
+{% for s in shares %}<tr><td>{{ s['username'] }}</td><td>{{ s['permission'] }}</td><td>{{ s['expires'] or 'never' }}</td><td>{{ 'revoked' if s['revoked'] else 'active' }}</td>
+<td>{% if not s['revoked'] %}<form method="post" action="{{ url_for('revoke', doc_id=d['id'], share_id=s['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="d">Revoke</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endif %}{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>Users</h3><table><tr><th>User</th><th>Role</th><th>Clearance</th><th></th></tr>
+{% for x in users %}<tr><form method="post" action="{{ url_for('set_user', uid=x['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<td>{{ x['username'] }}</td><td><select name="role" class="inl"><option {{ 'selected' if x['role']=='employee' }}>employee</option><option {{ 'selected' if x['role']=='admin' }}>admin</option></select></td>
+<td><select name="clearance" class="inl">{% for l in LEVELS %}<option value="{{ loop.index0 }}" {{ 'selected' if loop.index0==x['clearance'] }}>{{ l }}</option>{% endfor %}</select></td>
+<td><button class="p">Save</button></td></form></tr>{% endfor %}</table>
+<small>Admins manage users but cannot read other people's documents unless shared with them.</small></div>
+<div class="card"><h3>Audit log</h3>
+<p>Hash-chain integrity: {% if chain_ok %}<span class="ok">VERIFIED</span>{% else %}<span class="bad">BROKEN at entry #{{ bad_id }}</span>{% endif %}</p>
+<table><tr><th>#</th><th>Time</th><th>User</th><th>Action</th><th>Doc</th><th>IP</th><th>Allowed</th><th>Detail</th></tr>
+{% for l in log %}<tr><td>{{ l['id'] }}</td><td>{{ l['ts'] }}</td><td>{{ l['username'] }}</td><td>{{ l['action'] }}</td><td>{{ (l['doc_id'] or '')[:8] }}</td><td>{{ l['ip'] }}</td>
+<td class="{{ 'ok' if l['allowed'] else 'bad' }}">{{ 'yes' if l['allowed'] else 'NO' }}</td><td>{{ l['detail'] }}</td></tr>{% endfor %}</table></div>{% endblock %}
